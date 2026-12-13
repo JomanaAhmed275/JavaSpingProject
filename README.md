@@ -119,6 +119,3 @@ The APIs are tested using Postman.
 
 The tests cover CRUD operations, validation, and appointment management.
 
-## 9. Author
-
-Student Name: [Your Name]
