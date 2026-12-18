@@ -11,7 +11,7 @@
       "name": "1 - Doctors",
       "item": [
         {
-          "name": "Add doctor (201)",
+          "name": "Add doctor",
           "event": [
             {
               "listen": "test",
@@ -69,7 +69,7 @@
           "response": []
         },
         {
-          "name": "Get all doctors (200)",
+          "name": "Get all doctors",
           "event": [
             {
               "listen": "test",
@@ -98,7 +98,7 @@
           "response": []
         },
         {
-          "name": "Get doctor by id (200)",
+          "name": "Get doctor by id",
           "event": [
             {
               "listen": "test",
@@ -128,7 +128,7 @@
           "response": []
         },
         {
-          "name": "Update doctor (200)",
+          "name": "Update doctor",
           "event": [
             {
               "listen": "test",
@@ -172,7 +172,7 @@
           "response": []
         },
         {
-          "name": "Validation error (400)",
+          "name": "Validation error",
           "event": [
             {
               "listen": "test",
@@ -215,7 +215,7 @@
           "response": []
         },
         {
-          "name": "Invalid id format (400)",
+          "name": "Invalid id format",
           "event": [
             {
               "listen": "test",
@@ -245,7 +245,7 @@
           "response": []
         },
         {
-          "name": "Doctor not found (404)",
+          "name": "Doctor not found",
           "event": [
             {
               "listen": "test",
@@ -280,7 +280,7 @@
       "name": "2 - Patients",
       "item": [
         {
-          "name": "Add patient (201)",
+          "name": "Add patient",
           "event": [
             {
               "listen": "test",
@@ -325,7 +325,7 @@
           "response": []
         },
         {
-          "name": "Get all patients (200)",
+          "name": "Get all patients",
           "event": [
             {
               "listen": "test",
@@ -354,7 +354,7 @@
           "response": []
         },
         {
-          "name": "Get patient by id (200)",
+          "name": "Get patient by id",
           "event": [
             {
               "listen": "test",
@@ -384,7 +384,7 @@
           "response": []
         },
         {
-          "name": "Update patient (200)",
+          "name": "Update patient",
           "event": [
             {
               "listen": "test",
@@ -428,7 +428,7 @@
           "response": []
         },
         {
-          "name": "Validation error (400)",
+          "name": "Validation error",
           "event": [
             {
               "listen": "test",
@@ -471,7 +471,7 @@
           "response": []
         },
         {
-          "name": "Duplicate phone on add (409)",
+          "name": "Duplicate phone on add",
           "event": [
             {
               "listen": "test",
@@ -514,7 +514,7 @@
           "response": []
         },
         {
-          "name": "Duplicate phone on update (409)",
+          "name": "Duplicate phone on update",
           "event": [
             {
               "listen": "test",
@@ -558,7 +558,7 @@
           "response": []
         },
         {
-          "name": "Patient not found (404)",
+          "name": "Patient not found",
           "event": [
             {
               "listen": "test",
@@ -593,7 +593,7 @@
       "name": "3 - Appointments",
       "item": [
         {
-          "name": "Add appointment (201)",
+          "name": "Add appointment",
           "event": [
             {
               "listen": "test",
@@ -638,7 +638,7 @@
           "response": []
         },
         {
-          "name": "Get all appointments (200)",
+          "name": "Get all appointments",
           "event": [
             {
               "listen": "test",
@@ -667,7 +667,7 @@
           "response": []
         },
         {
-          "name": "Get appointment by id (200)",
+          "name": "Get appointment by id",
           "event": [
             {
               "listen": "test",
@@ -697,7 +697,7 @@
           "response": []
         },
         {
-          "name": "Update appointment (200)",
+          "name": "Update appointment",
           "event": [
             {
               "listen": "test",
@@ -741,7 +741,7 @@
           "response": []
         },
         {
-          "name": "Doctor appointments (200)",
+          "name": "Doctor appointments",
           "event": [
             {
               "listen": "test",
@@ -772,7 +772,7 @@
           "response": []
         },
         {
-          "name": "Patient appointments (200)",
+          "name": "Patient appointments",
           "event": [
             {
               "listen": "test",
@@ -803,7 +803,7 @@
           "response": []
         },
         {
-          "name": "Validation error (400)",
+          "name": "Validation error",
           "event": [
             {
               "listen": "test",
@@ -846,7 +846,7 @@
           "response": []
         },
         {
-          "name": "Appointment not found (404)",
+          "name": "Appointment not found",
           "event": [
             {
               "listen": "test",
@@ -876,7 +876,7 @@
           "response": []
         },
         {
-          "name": "Doctor id not found (404)",
+          "name": "Doctor id not found",
           "event": [
             {
               "listen": "test",
@@ -919,7 +919,7 @@
           "response": []
         },
         {
-          "name": "Patient id not found (404)",
+          "name": "Patient id not found",
           "event": [
             {
               "listen": "test",
@@ -962,7 +962,7 @@
           "response": []
         },
         {
-          "name": "Doctor busy (409)",
+          "name": "Doctor busy",
           "event": [
             {
               "listen": "test",
@@ -1005,7 +1005,7 @@
           "response": []
         },
         {
-          "name": "Patient busy (409)",
+          "name": "Patient busy",
           "event": [
             {
               "listen": "test",
@@ -1048,7 +1048,7 @@
           "response": []
         },
         {
-          "name": "Delete doctor with appointments (409)",
+          "name": "Delete doctor with appointments",
           "event": [
             {
               "listen": "test",
@@ -1078,7 +1078,7 @@
           "response": []
         },
         {
-          "name": "Delete patient with appointments (409)",
+          "name": "Delete patient with appointments",
           "event": [
             {
               "listen": "test",
@@ -1108,7 +1108,7 @@
           "response": []
         },
         {
-          "name": "Cancel appointment (200)",
+          "name": "Cancel appointment",
           "event": [
             {
               "listen": "test",
@@ -1139,7 +1139,7 @@
           "response": []
         },
         {
-          "name": "Cancel again (409)",
+          "name": "Cancel again",
           "event": [
             {
               "listen": "test",
@@ -1170,7 +1170,7 @@
           "response": []
         },
         {
-          "name": "Done after cancel (409)",
+          "name": "Done after cancel",
           "event": [
             {
               "listen": "test",
@@ -1201,7 +1201,7 @@
           "response": []
         },
         {
-          "name": "Add appointment for done (201)",
+          "name": "Add appointment for done",
           "event": [
             {
               "listen": "test",
@@ -1245,7 +1245,7 @@
           "response": []
         },
         {
-          "name": "Mark done (200)",
+          "name": "Mark done",
           "event": [
             {
               "listen": "test",
@@ -1276,7 +1276,7 @@
           "response": []
         },
         {
-          "name": "Cancel after done (409)",
+          "name": "Cancel after done",
           "event": [
             {
               "listen": "test",
@@ -1312,7 +1312,7 @@
       "name": "4 - Daily limit",
       "item": [
         {
-          "name": "Add doctor for limit test (201)",
+          "name": "Add doctor for limit test",
           "event": [
             {
               "listen": "test",
@@ -1356,7 +1356,7 @@
           "response": []
         },
         {
-          "name": "Appointment 1 of 8 (201)",
+          "name": "Appointment 1 of 8",
           "event": [
             {
               "listen": "test",
@@ -1400,7 +1400,7 @@
           "response": []
         },
         {
-          "name": "Appointment 2 of 8 (201)",
+          "name": "Appointment 2 of 8",
           "event": [
             {
               "listen": "test",
@@ -1444,7 +1444,7 @@
           "response": []
         },
         {
-          "name": "Appointment 3 of 8 (201)",
+          "name": "Appointment 3 of 8",
           "event": [
             {
               "listen": "test",
@@ -1488,7 +1488,7 @@
           "response": []
         },
         {
-          "name": "Appointment 4 of 8 (201)",
+          "name": "Appointment 4 of 8",
           "event": [
             {
               "listen": "test",
@@ -1532,7 +1532,7 @@
           "response": []
         },
         {
-          "name": "Appointment 5 of 8 (201)",
+          "name": "Appointment 5 of 8",
           "event": [
             {
               "listen": "test",
@@ -1576,7 +1576,7 @@
           "response": []
         },
         {
-          "name": "Appointment 6 of 8 (201)",
+          "name": "Appointment 6 of 8",
           "event": [
             {
               "listen": "test",
@@ -1620,7 +1620,7 @@
           "response": []
         },
         {
-          "name": "Appointment 7 of 8 (201)",
+          "name": "Appointment 7 of 8",
           "event": [
             {
               "listen": "test",
@@ -1664,7 +1664,7 @@
           "response": []
         },
         {
-          "name": "Appointment 8 of 8 (201)",
+          "name": "Appointment 8 of 8",
           "event": [
             {
               "listen": "test",
@@ -1708,7 +1708,7 @@
           "response": []
         },
         {
-          "name": "Ninth appointment rejected (409)",
+          "name": "Ninth appointment rejected",
           "event": [
             {
               "listen": "test",
@@ -1756,7 +1756,7 @@
       "name": "5 - Delete",
       "item": [
         {
-          "name": "Delete limit appointment 1 (204)",
+          "name": "Delete limit appointment 1",
           "event": [
             {
               "listen": "test",
@@ -1786,7 +1786,7 @@
           "response": []
         },
         {
-          "name": "Delete limit appointment 2 (204)",
+          "name": "Delete limit appointment 2",
           "event": [
             {
               "listen": "test",
@@ -1816,7 +1816,7 @@
           "response": []
         },
         {
-          "name": "Delete limit appointment 3 (204)",
+          "name": "Delete limit appointment 3",
           "event": [
             {
               "listen": "test",
@@ -1846,7 +1846,7 @@
           "response": []
         },
         {
-          "name": "Delete limit appointment 4 (204)",
+          "name": "Delete limit appointment 4",
           "event": [
             {
               "listen": "test",
@@ -1876,7 +1876,7 @@
           "response": []
         },
         {
-          "name": "Delete limit appointment 5 (204)",
+          "name": "Delete limit appointment 5",
           "event": [
             {
               "listen": "test",
@@ -1906,7 +1906,7 @@
           "response": []
         },
         {
-          "name": "Delete limit appointment 6 (204)",
+          "name": "Delete limit appointment 6",
           "event": [
             {
               "listen": "test",
@@ -1936,7 +1936,7 @@
           "response": []
         },
         {
-          "name": "Delete limit appointment 7 (204)",
+          "name": "Delete limit appointment 7",
           "event": [
             {
               "listen": "test",
@@ -1966,7 +1966,7 @@
           "response": []
         },
         {
-          "name": "Delete limit appointment 8 (204)",
+          "name": "Delete limit appointment 8",
           "event": [
             {
               "listen": "test",
@@ -1996,7 +1996,7 @@
           "response": []
         },
         {
-          "name": "Delete appointment (204)",
+          "name": "Delete appointment",
           "event": [
             {
               "listen": "test",
@@ -2026,7 +2026,7 @@
           "response": []
         },
         {
-          "name": "Deleted appointment is gone (404)",
+          "name": "Deleted appointment is gone",
           "event": [
             {
               "listen": "test",
@@ -2056,7 +2056,7 @@
           "response": []
         },
         {
-          "name": "Delete done appointment (204)",
+          "name": "Delete done appointment",
           "event": [
             {
               "listen": "test",
@@ -2086,7 +2086,7 @@
           "response": []
         },
         {
-          "name": "Delete patient (204)",
+          "name": "Delete patient",
           "event": [
             {
               "listen": "test",
@@ -2116,7 +2116,7 @@
           "response": []
         },
         {
-          "name": "Delete doctor (204)",
+          "name": "Delete doctor",
           "event": [
             {
               "listen": "test",
@@ -2146,7 +2146,7 @@
           "response": []
         },
         {
-          "name": "Delete limit doctor (204)",
+          "name": "Delete limit doctor",
           "event": [
             {
               "listen": "test",

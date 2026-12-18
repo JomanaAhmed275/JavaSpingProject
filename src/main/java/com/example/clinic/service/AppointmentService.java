@@ -1,202 +1,141 @@
 package com.example.clinic.service;
 
-import com.example.clinic.dto.request.AppointmentRequestDTO;
-import com.example.clinic.dto.response.AppointmentResponseDTO;
-import com.example.clinic.entity.Appointment;
-import com.example.clinic.entity.Doctor;
-import com.example.clinic.entity.Patient;
+import com.example.clinic.exception.AppointmentNotFoundException;
 import com.example.clinic.exception.ConflictException;
-import com.example.clinic.exception.ResourceNotFoundException;
+import com.example.clinic.exception.DoctorNotFoundException;
+import com.example.clinic.exception.PatientNotFoundException;
+import com.example.clinic.model.Appointment;
+import com.example.clinic.model.Doctor;
+import com.example.clinic.model.Patient;
 import com.example.clinic.repository.AppointmentRepository;
 import com.example.clinic.repository.DoctorRepository;
 import com.example.clinic.repository.PatientRepository;
-import lombok.RequiredArgsConstructor;
+import com.example.clinic.web.dto.AppointmentDto;
+import com.example.clinic.web.dto.CreateAppointmentRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
-@Transactional
 public class AppointmentService {
 
-    private final AppointmentRepository appointmentRepository;
+    private final AppointmentRepository repository;
     private final DoctorRepository doctorRepository;
     private final PatientRepository patientRepository;
 
-    public AppointmentResponseDTO createAppointment(
-            AppointmentRequestDTO request
-    ) {
-
-        Doctor doctor = findDoctor(request.doctorId());
-        Patient patient = findPatient(request.patientId());
-
-        checkAvailability(
-                doctor.getId(),
-                patient.getId(),
-                request.startsAt(),
-                null
-        );
-
-        Appointment appointment = new Appointment();
-
-        appointment.setStartsAt(request.startsAt());
-        appointment.setReason(request.reason());
-        appointment.setStatus("BOOKED");
-        appointment.setDoctor(doctor);
-        appointment.setPatient(patient);
-
-        return mapToResponse(appointmentRepository.save(appointment));
+    public AppointmentService(AppointmentRepository repository,
+                              DoctorRepository doctorRepository,
+                              PatientRepository patientRepository) {
+        this.repository = repository;
+        this.doctorRepository = doctorRepository;
+        this.patientRepository = patientRepository;
     }
 
-    @Transactional(readOnly = true)
-    public List<AppointmentResponseDTO> getAllAppointments() {
-
-        return appointmentRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+    public List<AppointmentDto> findAll() {
+        List<AppointmentDto> result = new ArrayList<>();
+        for (Appointment appointment : repository.findAll()) {
+            result.add(toDto(appointment));
+        }
+        return result;
     }
 
-    @Transactional(readOnly = true)
-    public AppointmentResponseDTO getAppointmentById(Long id) {
-
-        return mapToResponse(findAppointment(id));
+    public AppointmentDto findById(Long id) {
+        return toDto(getAppointment(id));
     }
 
-    public AppointmentResponseDTO updateAppointment(
-            Long id,
-            AppointmentRequestDTO request
-    ) {
+    public AppointmentDto create(CreateAppointmentRequest request) {
+        Doctor doctor = getDoctor(request.doctorId());
+        Patient patient = getPatient(request.patientId());
 
-        Appointment appointment = findAppointment(id);
+        checkAvailability(doctor.getId(), patient.getId(), request.startsAt(), null);
 
-        Doctor doctor = findDoctor(request.doctorId());
-        Patient patient = findPatient(request.patientId());
+        Appointment appointment = new Appointment(request.startsAt(), request.reason(), "BOOKED", doctor, patient);
+        return toDto(repository.save(appointment));
+    }
+
+    public AppointmentDto update(Long id, CreateAppointmentRequest request) {
+        Appointment appointment = getAppointment(id);
+        Doctor doctor = getDoctor(request.doctorId());
+        Patient patient = getPatient(request.patientId());
 
         if (!"CANCELLED".equals(appointment.getStatus())) {
-
-            checkAvailability(
-                    doctor.getId(),
-                    patient.getId(),
-                    request.startsAt(),
-                    id
-            );
+            checkAvailability(doctor.getId(), patient.getId(), request.startsAt(), id);
         }
 
         appointment.setStartsAt(request.startsAt());
         appointment.setReason(request.reason());
         appointment.setDoctor(doctor);
         appointment.setPatient(patient);
-
-        return mapToResponse(appointmentRepository.save(appointment));
+        return toDto(repository.save(appointment));
     }
 
-    public void deleteAppointment(Long id) {
-
-        Appointment appointment = findAppointment(id);
-
-        appointmentRepository.delete(appointment);
-    }
-
-    public AppointmentResponseDTO cancelAppointment(Long id) {
-
-        Appointment appointment = findAppointment(id);
-
-        if (!"BOOKED".equals(appointment.getStatus())) {
-            throw new ConflictException(
-                    "Only BOOKED appointments can be cancelled"
-            );
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new AppointmentNotFoundException(id);
         }
+        repository.deleteById(id);
+    }
 
+    public AppointmentDto cancel(Long id) {
+        Appointment appointment = getAppointment(id);
+        if (!"BOOKED".equals(appointment.getStatus())) {
+            throw new ConflictException("Only BOOKED appointments can be cancelled");
+        }
         appointment.setStatus("CANCELLED");
-
-        return mapToResponse(appointmentRepository.save(appointment));
+        return toDto(repository.save(appointment));
     }
 
-    public AppointmentResponseDTO doneAppointment(Long id) {
-
-        Appointment appointment = findAppointment(id);
-
+    public AppointmentDto done(Long id) {
+        Appointment appointment = getAppointment(id);
         if (!"BOOKED".equals(appointment.getStatus())) {
-            throw new ConflictException(
-                    "Only BOOKED appointments can be marked as done"
-            );
+            throw new ConflictException("Only BOOKED appointments can be marked as done");
         }
-
         appointment.setStatus("DONE");
-
-        return mapToResponse(appointmentRepository.save(appointment));
-    }
-    @Transactional(readOnly = true)
-    public List<AppointmentResponseDTO> getDoctorAppointments(Long doctorId) {
-
-        findDoctor(doctorId);
-
-        return appointmentRepository.findByDoctorId(doctorId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+        return toDto(repository.save(appointment));
     }
 
-    @Transactional(readOnly = true)
-    public List<AppointmentResponseDTO> getPatientAppointments(Long patientId) {
-
-        findPatient(patientId);
-
-        return appointmentRepository.findByPatientId(patientId)
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
+    public List<AppointmentDto> findByDoctor(Long doctorId) {
+        getDoctor(doctorId);
+        List<AppointmentDto> result = new ArrayList<>();
+        for (Appointment appointment : repository.findByDoctorId(doctorId)) {
+            result.add(toDto(appointment));
+        }
+        return result;
     }
 
-    private void checkAvailability(
-            Long doctorId,
-            Long patientId,
-            LocalDateTime startsAt,
-            Long excludedId
-    ) {
+    public List<AppointmentDto> findByPatient(Long patientId) {
+        getPatient(patientId);
+        List<AppointmentDto> result = new ArrayList<>();
+        for (Appointment appointment : repository.findByPatientId(patientId)) {
+            result.add(toDto(appointment));
+        }
+        return result;
+    }
 
+    private void checkAvailability(Long doctorId, Long patientId, LocalDateTime startsAt, Long excludedId) {
         boolean doctorConflict;
         boolean patientConflict;
 
         if (excludedId == null) {
-
-            doctorConflict =
-                    appointmentRepository.existsByDoctorIdAndStartsAtAndStatusNot(
-                            doctorId, startsAt, "CANCELLED"
-                    );
-
-            patientConflict =
-                    appointmentRepository.existsByPatientIdAndStartsAtAndStatusNot(
-                            patientId, startsAt, "CANCELLED"
-                    );
-
+            doctorConflict = repository.existsByDoctorIdAndStartsAtAndStatusNot(
+                    doctorId, startsAt, "CANCELLED");
+            patientConflict = repository.existsByPatientIdAndStartsAtAndStatusNot(
+                    patientId, startsAt, "CANCELLED");
         } else {
-
-            doctorConflict =
-                    appointmentRepository.existsByDoctorIdAndStartsAtAndStatusNotAndIdNot(
-                            doctorId, startsAt, "CANCELLED", excludedId
-                    );
-
-            patientConflict =
-                    appointmentRepository.existsByPatientIdAndStartsAtAndStatusNotAndIdNot(
-                            patientId, startsAt, "CANCELLED", excludedId
-                    );
+            doctorConflict = repository.existsByDoctorIdAndStartsAtAndStatusNotAndIdNot(
+                    doctorId, startsAt, "CANCELLED", excludedId);
+            patientConflict = repository.existsByPatientIdAndStartsAtAndStatusNotAndIdNot(
+                    patientId, startsAt, "CANCELLED", excludedId);
         }
 
         if (doctorConflict) {
-            throw new ConflictException(
-                    "Doctor already has an appointment at this time"
-            );
+            throw new ConflictException("Doctor already has an appointment at this time");
         }
-
         if (patientConflict) {
-            throw new ConflictException(
-                    "Patient already has an appointment at this time"
-            );
+            throw new ConflictException("Patient already has an appointment at this time");
         }
 
         LocalDateTime startOfDay = startsAt.toLocalDate().atStartOfDay();
@@ -205,67 +144,51 @@ public class AppointmentService {
         long dailyAppointments;
 
         if (excludedId == null) {
-
-            dailyAppointments =
-                    appointmentRepository.countByDoctorIdAndStartsAtBetweenAndStatusNot(
-                            doctorId,
-                            startOfDay,
-                            endOfDay,
-                            "CANCELLED"
-                    );
-
+            dailyAppointments = repository.countByDoctorIdAndStartsAtBetweenAndStatusNot(
+                    doctorId, startOfDay, endOfDay, "CANCELLED");
         } else {
-
-            dailyAppointments =
-                    appointmentRepository.countByDoctorIdAndStartsAtBetweenAndStatusNotAndIdNot(
-                            doctorId,
-                            startOfDay,
-                            endOfDay,
-                            "CANCELLED",
-                            excludedId
-                    );
+            dailyAppointments = repository.countByDoctorIdAndStartsAtBetweenAndStatusNotAndIdNot(
+                    doctorId, startOfDay, endOfDay, "CANCELLED", excludedId);
         }
 
         if (dailyAppointments >= 8) {
-            throw new ConflictException(
-                    "Doctor cannot have more than 8 appointments per day"
-            );
+            throw new ConflictException("Doctor cannot have more than 8 appointments per day");
         }
     }
 
-    private Appointment findAppointment(Long id) {
-
-        return appointmentRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Appointment not found with id: " + id
-                ));
+    private Appointment getAppointment(Long id) {
+        Optional<Appointment> appointment = repository.findById(id);
+        if (appointment.isEmpty()) {
+            throw new AppointmentNotFoundException(id);
+        }
+        return appointment.get();
     }
 
-    private Doctor findDoctor(Long id) {
-
-        return doctorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Doctor not found with id: " + id
-                ));
+    private Doctor getDoctor(Long id) {
+        Optional<Doctor> doctor = doctorRepository.findById(id);
+        if (doctor.isEmpty()) {
+            throw new DoctorNotFoundException(id);
+        }
+        return doctor.get();
     }
 
-    private Patient findPatient(Long id) {
-
-        return patientRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Patient not found with id: " + id
-                ));
+    private Patient getPatient(Long id) {
+        Optional<Patient> patient = patientRepository.findById(id);
+        if (patient.isEmpty()) {
+            throw new PatientNotFoundException(id);
+        }
+        return patient.get();
     }
 
-    private AppointmentResponseDTO mapToResponse(Appointment appointment) {return new AppointmentResponseDTO(
-            appointment.getId(),
-            appointment.getStartsAt(),
-            appointment.getReason(),
-            appointment.getStatus(),
-            appointment.getDoctor().getId(),
-            appointment.getDoctor().getName(),
-            appointment.getPatient().getId(),
-            appointment.getPatient().getName()
-    );
+    private AppointmentDto toDto(Appointment appointment) {
+        return new AppointmentDto(
+                appointment.getId(),
+                appointment.getStartsAt(),
+                appointment.getReason(),
+                appointment.getStatus(),
+                appointment.getDoctor().getId(),
+                appointment.getDoctor().getName(),
+                appointment.getPatient().getId(),
+                appointment.getPatient().getName());
     }
 }

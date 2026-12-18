@@ -1,8 +1,9 @@
-package com.example.clinic.dto.response;
+package com.example.clinic.web.dto;
 
-public record DoctorResponseDTO(
+public record DoctorDto(
         Long id,
         String name,
         String specialty,
         String room
-) {}
+) {
+}

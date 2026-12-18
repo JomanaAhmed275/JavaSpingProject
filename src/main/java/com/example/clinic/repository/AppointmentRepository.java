@@ -1,6 +1,6 @@
 package com.example.clinic.repository;
 
-import com.example.clinic.entity.Appointment;
+import com.example.clinic.model.Appointment;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDateTime;

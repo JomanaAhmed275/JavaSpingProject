@@ -1,8 +1,8 @@
-package com.example.clinic.dto.response;
+package com.example.clinic.web.dto;
 
 import java.time.LocalDateTime;
 
-public record AppointmentResponseDTO(
+public record AppointmentDto(
         Long id,
         LocalDateTime startsAt,
         String reason,
@@ -11,4 +11,5 @@ public record AppointmentResponseDTO(
         String doctorName,
         Long patientId,
         String patientName
-) {}
+) {
+}

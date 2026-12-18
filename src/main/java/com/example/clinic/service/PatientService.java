@@ -1,116 +1,85 @@
 package com.example.clinic.service;
 
-import com.example.clinic.dto.request.PatientRequestDTO;
-import com.example.clinic.dto.response.PatientResponseDTO;
-import com.example.clinic.entity.Patient;
 import com.example.clinic.exception.ConflictException;
-import com.example.clinic.exception.ResourceNotFoundException;
+import com.example.clinic.exception.PatientNotFoundException;
+import com.example.clinic.model.Patient;
 import com.example.clinic.repository.AppointmentRepository;
 import com.example.clinic.repository.PatientRepository;
-import lombok.RequiredArgsConstructor;
+import com.example.clinic.web.dto.CreatePatientRequest;
+import com.example.clinic.web.dto.PatientDto;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Period;
 import java.time.LocalDate;
+import java.time.Period;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
-@Transactional
 public class PatientService {
 
-    private final PatientRepository patientRepository;
+    private final PatientRepository repository;
     private final AppointmentRepository appointmentRepository;
 
-    public PatientResponseDTO createPatient(PatientRequestDTO request) {
+    public PatientService(PatientRepository repository, AppointmentRepository appointmentRepository) {
+        this.repository = repository;
+        this.appointmentRepository = appointmentRepository;
+    }
 
-        if (patientRepository.existsByPhone(request.phone())) {
+    public List<PatientDto> findAll() {
+        List<PatientDto> result = new ArrayList<>();
+        for (Patient patient : repository.findAll()) {
+            result.add(toDto(patient));
+        }
+        return result;
+    }
+
+    public PatientDto findById(Long id) {
+        return toDto(getPatient(id));
+    }
+
+    public PatientDto create(CreatePatientRequest request) {
+        if (repository.existsByPhone(request.phone())) {
             throw new ConflictException("Phone number already exists");
         }
+        Patient patient = new Patient(request.name(), request.phone(), request.birthDate());
+        return toDto(repository.save(patient));
+    }
 
-        Patient patient = new Patient();
+    public PatientDto update(Long id, CreatePatientRequest request) {
+        Patient patient = getPatient(id);
+        if (repository.existsByPhoneAndIdNot(request.phone(), id)) {
+            throw new ConflictException("Phone number already exists");
+        }
         patient.setName(request.name());
         patient.setPhone(request.phone());
         patient.setBirthDate(request.birthDate());
-
-        return mapToResponse(patientRepository.save(patient));
+        return toDto(repository.save(patient));
     }
 
-    @Transactional(readOnly = true)
-    public List<PatientResponseDTO> getAllPatients() {
-
-        return patientRepository.findAll()
-                .stream()
-                .map(this::mapToResponse)
-                .toList();
-    }
-
-    @Transactional(readOnly = true)
-    public PatientResponseDTO getPatientById(Long id) {
-
-        Patient patient = findPatient(id);
-        return mapToResponse(patient);
-    }
-
-    public PatientResponseDTO updatePatient(
-            Long id,
-            PatientRequestDTO request
-    ) {
-
-        Patient patient = findPatient(id);
-
-        if (patientRepository.existsByPhoneAndIdNot(
-                request.phone(), id
-        )) {
-            throw new ConflictException("Phone number already exists");
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
+            throw new PatientNotFoundException(id);
         }
-
-        patient.setName(request.name());
-        patient.setPhone(request.phone());
-        patient.setBirthDate(request.birthDate());
-
-        return mapToResponse(patientRepository.save(patient));
-    }
-
-    public void deletePatient(Long id) {
-
-        Patient patient = findPatient(id);
-
         if (appointmentRepository.existsByPatientId(id)) {
-            throw new ConflictException(
-                    "Cannot delete patient because appointments exist"
-            );
+            throw new ConflictException("Cannot delete patient because appointments exist");
         }
-
-        patientRepository.delete(patient);
+        repository.deleteById(id);
     }
 
-    private Patient findPatient(Long id) {
-
-        return patientRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException(
-                        "Patient not found with id: " + id
-                ));
+    private Patient getPatient(Long id) {
+        Optional<Patient> patient = repository.findById(id);
+        if (patient.isEmpty()) {
+            throw new PatientNotFoundException(id);
+        }
+        return patient.get();
     }
 
-    private PatientResponseDTO mapToResponse(Patient patient) {
-
+    private PatientDto toDto(Patient patient) {
         int age = 0;
-
         if (patient.getBirthDate() != null) {
-            age = Period.between(
-                    patient.getBirthDate(),
-                    LocalDate.now()
-            ).getYears();
+            age = Period.between(patient.getBirthDate(), LocalDate.now()).getYears();
         }
-
-        return new PatientResponseDTO(
-                patient.getId(),
-                patient.getName(),
-                patient.getPhone(),
-                patient.getBirthDate(),
-                age
-        );
+        return new PatientDto(patient.getId(), patient.getName(), patient.getPhone(), patient.getBirthDate(), age);
     }
 }
